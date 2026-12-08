@@ -43,3 +43,16 @@ Evaluation used 1,038 examples from a held-out source dataset under simulated LE
 | V2a model output | 29.09 dB | 0.753 |
 
 The table reports the original test experiment with supplied background maps. When given a standalone image or 2D `.npy` array, the inference script estimates those maps from the input itself. The supplied D and F bundles reproduce the background-map setup used for evaluation.
+
+## Runtime on D and F
+
+Measured on an Apple M2 Max CPU using PyTorch 2.11.0 with eight CPU threads. Each 300 × 300 image was processed one frame at a time with its supplied background maps. Results use 50 timed runs per image after 10 warm-up runs per image, with the checkpoint and input arrays already in memory.
+
+| Example | Model forward, median | In-memory denoising, median | In-memory denoising, 95th percentile | Average sequential rate |
+| --- | ---: | ---: | ---: | ---: |
+| D | 182.2 ms | 182.7 ms | 195.7 ms | 5.48 frames/s |
+| F | 182.4 ms | 182.9 ms | 197.2 ms | 5.46 frames/s |
+
+The forward pass predicts the residual from the padded input tensor. In-memory denoising starts with the loaded NumPy image and background maps and ends with the denoised image and residual back in NumPy. The sequential rate is calculated from mean in-memory latency.
+
+Both examples fit a 5 FPS budget of 200 ms per frame at the 95th percentile, with little time left for the rest of the system. They exceed the 100 ms budget for 10 FPS on this CPU. Whether the system meets its real-time goal depends on the acquisition rate and the time needed for reconstruction and display.
