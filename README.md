@@ -18,6 +18,8 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
+For offline setup, prepare a directory of wheels for the target operating system, CPU architecture, and Python 3.12. On a matching machine with package-index access, run `python -m pip download --only-binary=:all: -r requirements.txt -d wheelhouse`. Copy that directory to the offline machine and install with `python -m pip install --no-index --find-links /path/to/wheelhouse -r requirements.txt` in the activated environment.
+
 Run both demos with the included [model weights](weights/v2a.pth) and input bundles [D](demo/D_input.npz) and [F](demo/F_input.npz). The bundles contain the noisy frames and background maps. CPU inference requires only the files in this repository.
 
 ```bash
