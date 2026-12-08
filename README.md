@@ -1,0 +1,43 @@
+# Single-frame denoising for LED optoacoustic imaging
+
+Can a model recover a usable image from one noisy frame? Averaging repeated acquisitions reduces noise, but it takes more frames. This project tests whether a neural network can produce a similar result from a single frame.
+
+**V2** is the project's second denoising approach. The model shown here, **V2a**, takes a noisy frame and two background maps. One map captures the average background intensity at each pixel. The other captures how much that intensity varies. A residual U-Net learns what to subtract from the noisy frame.
+
+![Two held-out scan examples showing the noisy input and denoised output on a common intensity scale](demo/selected_comparison.png)
+
+Examples D and F use real mouse scan reconstructions with simulated LED noise. The background maps summarize 100 simulated signal-free frames that share persistent acquisition artifacts with the noisy input. All four panels use the same 0–1 intensity scale.
+
+## Run the demo
+
+From the repository root, install the dependencies in a Python 3.12 environment.
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+Run both demos with the included [model weights](weights/v2a.pth) and input bundles [D](demo/D_input.npz) and [F](demo/F_input.npz). The bundles contain the noisy frames and background maps. CPU inference requires only the files in this repository.
+
+```bash
+for example in D F; do
+  python single_image_inference.py --image "demo/${example}_input.npz" --no-show
+done
+```
+
+The denoised PNGs and predicted residual arrays appear in `results/`. To also save a side-by-side comparison for an individual run, add `--comparison results/D_comparison.png` and use the matching input bundle.
+
+## How it was trained and evaluated
+
+The dataset generator simulated one noisy input and 16 separately generated noisy frames from the same reference signal. The 16-frame average, after subtraction of the background mean, served as the training target. The [model](model.py) uses a U-Net with squeeze-and-excitation blocks, which learn to reweight feature channels. A reconstruction loss encourages agreement with the training target, and a Sobel edge loss encourages the model to preserve edges.
+
+Evaluation used 1,038 examples from a held-out source dataset under simulated LED noise. The reference was the signal before simulated noise was added. Higher peak signal-to-noise ratio (PSNR) indicates lower pixel error, while higher structural similarity (SSIM) indicates closer agreement in image structure.
+
+| Image | Mean PSNR | Mean SSIM |
+| --- | ---: | ---: |
+| Single noisy frame | 16.59 dB | 0.180 |
+| Background-corrected 16-frame average | 27.92 dB | 0.663 |
+| V2a model output | 29.09 dB | 0.753 |
+
+The table reports the original test experiment with supplied background maps. When given a standalone image or 2D `.npy` array, the inference script estimates those maps from the input itself. The supplied D and F bundles reproduce the background-map setup used for evaluation.
