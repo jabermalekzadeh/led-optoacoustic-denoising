@@ -1,6 +1,6 @@
 # Single-frame denoising for LED optoacoustic imaging
 
-Can a model recover a usable image from one noisy frame? Averaging repeated acquisitions reduces noise, but it takes more frames. This project tests whether a neural network can produce a similar result from a single frame.
+The goal is real-time denoising for LED optoacoustic imaging. Averaging repeated acquisitions reduces noise and requires waiting for multiple frames. This project tests whether a neural network can recover a usable image from a single noisy frame, using a 16-frame average as a benchmark for image quality.
 
 **V2** is the project's second denoising approach. The model shown here, **V2a**, takes a noisy frame and two background maps. One map captures the average background intensity at each pixel. The other captures how much that intensity varies. A residual U-Net learns what to subtract from the noisy frame.
 
