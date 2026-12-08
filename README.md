@@ -46,13 +46,15 @@ The table reports the original test experiment with supplied background maps. Wh
 
 ## Runtime on D and F
 
-Measured on an Apple M2 Max CPU using PyTorch 2.11.0 with eight CPU threads. Each 300 × 300 image was processed one frame at a time with its supplied background maps. Results use 50 timed runs per image after 10 warm-up runs per image, with the checkpoint and input arrays already in memory.
+Measured on an Apple M2 Max with PyTorch 2.11.0 on macOS 15.3.2. The CPU test used eight threads and the GPU test used PyTorch's Metal Performance Shaders (MPS) backend. Each 300 × 300 image was processed one frame at a time with its supplied background maps. Each reported timing uses 50 runs after 10 warm-up runs, with the checkpoint and input arrays already in memory.
 
-| Example | Model forward, median | In-memory denoising, median | In-memory denoising, 95th percentile | Average sequential rate |
-| --- | ---: | ---: | ---: | ---: |
-| D | 182.2 ms | 182.7 ms | 195.7 ms | 5.48 frames/s |
-| F | 182.4 ms | 182.9 ms | 197.2 ms | 5.46 frames/s |
+| Device | Example | Model forward, median | In-memory denoising, median | In-memory denoising, 95th percentile | Average sequential rate |
+| --- | --- | ---: | ---: | ---: | ---: |
+| CPU | D | 182.2 ms | 182.7 ms | 195.7 ms | 5.48 frames/s |
+| CPU | F | 182.4 ms | 182.9 ms | 197.2 ms | 5.46 frames/s |
+| GPU (MPS) | D | 8.00 ms | 9.09 ms | 9.55 ms | 109.47 frames/s |
+| GPU (MPS) | F | 8.00 ms | 9.07 ms | 9.45 ms | 109.81 frames/s |
 
-The forward pass predicts the residual from the padded input tensor. In-memory denoising starts with the loaded NumPy image and background maps and ends with the denoised image and residual back in NumPy. The sequential rate is calculated from mean in-memory latency.
+The forward pass predicts the residual from the padded input tensor. In-memory denoising starts with the loaded NumPy image and background maps and ends with the denoised image and residual back in NumPy. GPU timings wait for Metal work to finish and include device transfers in the NumPy-to-NumPy measurement. The sequential rate is calculated from mean in-memory latency.
 
-Both examples fit a 5 FPS budget of 200 ms per frame at the 95th percentile, with little time left for the rest of the system. They exceed the 100 ms budget for 10 FPS on this CPU. Whether the system meets its real-time goal depends on the acquisition rate and the time needed for reconstruction and display.
+At the 95th percentile, GPU denoising fits the 16.7 ms frame budget for 60 FPS on both examples. CPU denoising fits the 200 ms budget for 5 FPS and exceeds the 100 ms budget for 10 FPS. End-to-end real-time performance also depends on the acquisition rate and the time needed for reconstruction and display.
