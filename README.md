@@ -32,7 +32,7 @@ The denoised PNGs and predicted residual arrays appear in `results/`. To also sa
 
 ## How it was trained and evaluated
 
-The dataset generator simulated one noisy input and 16 separately generated noisy frames from the same reference signal. The 16-frame average, after subtraction of the background mean, served as the training target. The [model](model.py) uses a U-Net with squeeze-and-excitation blocks, which learn to reweight feature channels. A reconstruction loss encourages agreement with the training target, and a Sobel edge loss encourages the model to preserve edges.
+The model trains with automatically generated targets. For each noisy input, the dataset generator simulates 16 separate noisy frames from the same reference signal, averages them, and subtracts the background mean. The [model](model.py) uses a U-Net with squeeze-and-excitation blocks, which learn to reweight feature channels. A reconstruction loss encourages agreement with the training target, and a Sobel edge loss encourages the model to preserve edges.
 
 Evaluation used 1,038 examples from a held-out source dataset under simulated LED noise. The reference was the signal before simulated noise was added. Higher peak signal-to-noise ratio (PSNR) indicates lower pixel error, while higher structural similarity (SSIM) indicates closer agreement in image structure.
 
